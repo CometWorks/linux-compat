@@ -165,6 +165,18 @@ public static class Preloader
             NopMethodBody(myWindowsWindows, "CreateToolWindow");
         }
 
+        // Plugins call MyClipboardHelper directly. Its WinForms calls fail on
+        // Linux, and Harmony can't read IL that references WinForms, so empty
+        // the bodies here. The client routes both methods to SDL in Finish.
+        var myClipboardHelper = asmDef.MainModule.GetType(
+            "VRage.Platform.Windows.Forms.MyClipboardHelper"
+        );
+        if (myClipboardHelper != null)
+        {
+            ReplaceWithDefaultReturn(myClipboardHelper, "GetClipboardText");
+            NopMethodBody(myClipboardHelper, "SetClipboard");
+        }
+
         ClientPlugin.Compatibility.ReleaseAssertPatch.Apply(asmDef);
 
 #if !MAGNETAR

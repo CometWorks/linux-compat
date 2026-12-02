@@ -1,18 +1,23 @@
 using System;
 using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
+using System.Threading;
 using VRage.Utils;
 
 namespace ClientPlugin.Compatibility;
 
 /// <summary>
 /// SDL3 clipboard access serialized through <see cref="SdlRenderThread"/>.
-/// Synchronous off-thread reads use a cache; <see cref="RequestText"/> returns
-/// fresh text asynchronously on the game thread.
+/// Off-thread reads ask the SDL thread for the current text and wait briefly;
+/// <see cref="RequestText"/> returns fresh text asynchronously on the game thread.
 /// </summary>
 internal static class SdlClipboard
 {
     private const string Lib = "libSDL3.so";
+
+    // How long an off-thread read waits for the SDL thread. SDL's own X11
+    // selection wait is shorter, so this only trips when the thread is stuck.
+    private const int OffThreadReadTimeoutMs = 2000;
 
     private static string s_cachedText = string.Empty;
     private static readonly object s_cacheLock = new object();
@@ -20,13 +25,64 @@ internal static class SdlClipboard
 
     public static string GetText()
     {
+        if (SdlRenderThread.IsCurrent)
+            return ReadOnRenderThread() ?? CachedText();
+
+        if (!SdlRenderThread.IsInitialized)
+            return CachedText();
+
+        // SDL access is confined to its thread. The cache alone would only
+        // ever hold text copied in the game, never text from other apps.
+        string text = null;
+        var done = new ManualResetEventSlim(false);
+        SdlRenderThread.Dispatch(() =>
+        {
+            text = ReadOnRenderThread();
+            done.Set();
+        });
+        return done.Wait(OffThreadReadTimeoutMs) ? text ?? CachedText() : CachedText();
+    }
+
+    public static void SetText(string text)
+    {
+        text ??= string.Empty;
+
+        // Publish the value before the render-thread pump reaches SDL.
+        lock (s_cacheLock)
+            s_cachedText = text;
+
         if (!SdlRenderThread.IsCurrent)
         {
-            // SDL access is confined to the render thread.
-            lock (s_cacheLock)
-                return s_cachedText;
+            s_pendingSets.Enqueue(text);
+            return;
         }
 
+        SetTextOnRenderThread(text);
+    }
+
+    /// <summary>
+    /// Reads SDL clipboard text on the render thread and invokes the callback
+    /// on the next game-thread update. Off-thread <see cref="GetText"/> is cached.
+    /// </summary>
+    public static void RequestText(Action<string> callback)
+    {
+        if (callback == null)
+            return;
+
+        SdlRenderThread.Dispatch(() =>
+        {
+            string result = ReadOnRenderThread() ?? CachedText();
+            if (string.IsNullOrEmpty(result))
+                result = null;
+            MainThreadDispatcher.Post(() => callback(result));
+        });
+    }
+
+    // Reads the SDL clipboard and refreshes the cache, null when SDL fails.
+    private static string ReadOnRenderThread()
+    {
+        // A write queued before this read must land first.
+        PumpRenderThread();
         try
         {
             IntPtr ptr = SDL_GetClipboardText();
@@ -52,104 +108,18 @@ internal static class SdlClipboard
             try
             {
                 MyLog.Default?.WriteLineAndConsole(
-                    $"[LinuxCompat] SdlClipboard.GetText failed: {ex.Message}"
+                    $"[LinuxCompat] SdlClipboard read failed: {ex.Message}"
                 );
             }
             catch { }
-            lock (s_cacheLock)
-                return s_cachedText;
+            return null;
         }
     }
 
-    public static void SetText(string text)
+    private static string CachedText()
     {
-        text ??= string.Empty;
-
-        // Publish the value before the render-thread pump reaches SDL.
         lock (s_cacheLock)
-            s_cachedText = text;
-
-        if (!SdlRenderThread.IsCurrent)
-        {
-            s_pendingSets.Enqueue(text);
-            return;
-        }
-
-        SetTextOnRenderThread(text);
-    }
-
-    public static bool HasText()
-    {
-        if (!SdlRenderThread.IsCurrent)
-        {
-            lock (s_cacheLock)
-                return !string.IsNullOrEmpty(s_cachedText);
-        }
-
-        try
-        {
-            return SDL_HasClipboardText();
-        }
-        catch (Exception ex)
-        {
-            try
-            {
-                MyLog.Default?.WriteLineAndConsole(
-                    $"[LinuxCompat] SdlClipboard.HasText failed: {ex.Message}"
-                );
-            }
-            catch { }
-            lock (s_cacheLock)
-                return !string.IsNullOrEmpty(s_cachedText);
-        }
-    }
-
-    /// <summary>
-    /// Reads SDL clipboard text on the render thread and invokes the callback
-    /// on the next game-thread update. Off-thread <see cref="GetText"/> is cached.
-    /// </summary>
-    public static void RequestText(Action<string> callback)
-    {
-        if (callback == null)
-            return;
-
-        SdlRenderThread.Dispatch(() =>
-        {
-            string result = null;
-            try
-            {
-                IntPtr ptr = SDL_GetClipboardText();
-                try
-                {
-                    result = ptr == IntPtr.Zero ? null : Marshal.PtrToStringUTF8(ptr);
-                    if (!string.IsNullOrEmpty(result))
-                    {
-                        lock (s_cacheLock)
-                            s_cachedText = result;
-                    }
-                }
-                finally
-                {
-                    if (ptr != IntPtr.Zero)
-                        SDL_free(ptr);
-                }
-            }
-            catch (Exception ex)
-            {
-                try
-                {
-                    MyLog.Default?.WriteLineAndConsole(
-                        $"[LinuxCompat] SdlClipboard.RequestText failed: {ex.Message}"
-                    );
-                }
-                catch { }
-                lock (s_cacheLock)
-                    result = string.IsNullOrEmpty(s_cachedText) ? null : s_cachedText;
-            }
-
-            string captured = result;
-            MainThreadDispatcher.Post(() => callback(captured));
-        });
+            return s_cachedText;
     }
 
     /// <summary>
@@ -196,10 +166,6 @@ internal static class SdlClipboard
     private static extern bool SDL_SetClipboardText(
         [MarshalAs(UnmanagedType.LPUTF8Str)] string text
     );
-
-    [DllImport(Lib, EntryPoint = "SDL_HasClipboardText")]
-    [return: MarshalAs(UnmanagedType.I1)]
-    private static extern bool SDL_HasClipboardText();
 
     [DllImport(Lib, EntryPoint = "SDL_free")]
     private static extern void SDL_free(IntPtr mem);
