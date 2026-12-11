@@ -12,9 +12,11 @@ namespace ClientPlugin.Patches.SystemAbstraction;
 
 // UpdateConveyorEndpointMapping ends a recompute chunk once
 // new TimeSpan(Stopwatch.GetTimestamp() - start).TotalMilliseconds > 10, which reads Stopwatch
-// ticks as 100 ns TimeSpan ticks. Linux reports 1 GHz, so a chunk ends after 0.1 ms instead of
-// 10 ms. One chunk runs per update, and a full recompute of a large conveyor network takes over
-// a minute instead of a few seconds. Reading both timestamps in 10 MHz ticks fixes the budget.
+// ticks as 100 ns TimeSpan ticks. The code is vanilla, but only Linux shows the bug: Windows (and
+// Proton) report a 10 MHz Stopwatch, where the two tick lengths match. Linux reports 1 GHz, so a
+// chunk ends after 0.1 ms instead of 10 ms. One chunk runs per update, and a full recompute of a
+// large conveyor network takes over a minute instead of a few seconds. Reading both timestamps in
+// 10 MHz ticks gives the chunk the 10 ms budget it has on Windows.
 [HarmonyPatch(typeof(MyGridConveyorSystem), "UpdateConveyorEndpointMapping")]
 [HarmonyPatchCategory("Finish")]
 // ReSharper disable once UnusedType.Global

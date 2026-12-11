@@ -292,3 +292,25 @@ that cross the network by index, LCD images for one, so every peer has to load i
 the same order. `MyDefinitionManagerGetDefinitionBuildersPatch` re-sorts the files
 with `WindowsStringOrder`, an emulation of NLS word sort checked against Wine in
 [tests/definition-file-order](../tests/definition-file-order/README.md).
+
+## Stopwatch frequency in game code
+
+Some game code reads raw `Stopwatch` ticks as if they were 100 ns `TimeSpan`
+ticks. The code is vanilla, but only native Linux shows the bug. Windows 10 and
+11 report `Stopwatch.Frequency` as 10 MHz, and so do Proton and Wine, so there
+a Stopwatch tick is exactly one `TimeSpan` tick. .NET on Linux reports 1 GHz,
+which makes each such time budget 100 times shorter. The patches below fix it
+on Linux only and change nothing on Windows:
+
+- `MyPrecalcComponentLoadDataPatch` scales `MaxPrecalcTime`, so voxel precalc
+  batches get their 20 ms again instead of 0.2 ms.
+- `MyGridConveyorSystemUpdateConveyorEndpointMappingPatch` swaps the two
+  `Stopwatch.GetTimestamp` calls in `UpdateConveyorEndpointMapping` for
+  `WindowsStopwatch.GetTimestamp`, so a conveyor endpoint recompute chunk lasts
+  10 ms instead of 0.1 ms. Without it a full recompute of a large conveyor
+  network took over a minute of game time.
+
+An audit of 1.211.019 found no other gameplay code with this mistake. The game
+also saves a few durations as raw Stopwatch ticks, such as the escort contract
+timers. Those are correct on either OS alone, but come out 100 times off when a
+world moves between Windows and Linux. LinuxCompat doesn't handle that yet.
