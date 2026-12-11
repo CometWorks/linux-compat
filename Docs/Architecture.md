@@ -310,7 +310,23 @@ on Linux only and change nothing on Windows:
   10 ms instead of 0.1 ms. Without it a full recompute of a large conveyor
   network took over a minute of game time.
 
-An audit of 1.211.019 found no other gameplay code with this mistake. The game
-also saves a few durations as raw Stopwatch ticks, such as the escort contract
-timers. Those are correct on either OS alone, but come out 100 times off when a
-world moves between Windows and Linux. LinuxCompat doesn't handle that yet.
+The 1 GHz clock also makes two other kinds of code fragile:
+
+- An `int` of Stopwatch ticks holds 214 s on Windows but only 2.1 s on Linux.
+  The worker pool sums the time its tasks run in such an `int`, which becomes
+  `ThreadLoad` and `ThreadTime` (the cluster balancer reads `ThreadLoadSmooth`).
+  A main thread stall of a few seconds wrapped it into garbage. The
+  `PrioritizedScheduler*` transpilers saturate that sum at `int.MaxValue`.
+- Values saved as raw Stopwatch ticks come out 100 times off when a world moves
+  between Windows and Linux. Hunt and PvE bounty contracts save the time of the
+  next target GPS update that way, so a world exported from a Linux server and
+  played on Windows stopped updating the target GPS.
+  `MyContractHuntGetObjectBuilderPatch` and
+  `MyContractPvEBountyGetObjectBuilderPatch` save it in 10 MHz ticks. A Windows
+  value loaded on Linux only makes the next update come early.
+
+Audits of 1.211.019 found nothing else with gameplay effect. Left alone:
+escort contract durations and a bot behavior-tree timer (both also saved raw;
+vanilla ships no escort contract type and the bot timer only restarts), the
+debug-only dynamic resolution timing, and AI cockpit reservations that would
+overflow only with a reservation time over 106 days.
