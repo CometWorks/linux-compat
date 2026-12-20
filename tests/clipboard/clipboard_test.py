@@ -46,6 +46,8 @@ TEST_ROOT = Path(os.environ.get("TEST_ROOT", HOME / ".se-test/linux-compat-clipb
 REMOTE_REPO = Path(os.environ.get("REMOTE_REPO", HOME / "ws/se/se1/plugins/remote"))
 PORT = int(os.environ.get("REMOTE_PORT", 24171))
 CLIENT_ID = int(os.environ.get("CLIENT_ID", 76561199500000171))
+# The game's Bin64, when Pulsar can't find it through Steam's libraryfolders.vdf
+BIN64 = os.environ.get("BIN64")
 # Optional RAM guard, e.g. the workspace's testing/parallel-test-work/run-test.sh se1 5.5 --
 LAUNCH_PREFIX = os.environ.get("LAUNCH_PREFIX", "").split()
 
@@ -289,7 +291,7 @@ def api() -> RemoteAPI:
 
 def start(compositor: Compositor) -> None:
     command = [
-        *LAUNCH_PREFIX, INSTANCE / "Interim.bin",
+        *LAUNCH_PREFIX, INSTANCE / "Interim.bin", *(["-bin64", BIN64] if BIN64 else []),
         "-multiInstance", "-lazySteam", "-noprompt", "-noupdate", "-nosplash", "-stablelogs", "-sources",
         "--no-steam", "-appdata", APPDATA, "--headless", "--no-audio", "--quality", "minimal",
         "--resolution", "1280x720", "--client-id", CLIENT_ID, "--client-name", "ClipboardTester",
