@@ -69,12 +69,15 @@ The client is an isolated Pulsar instance under `TEST_ROOT` (default
 `Libraries`, its own game user data folder, client id (`CLIENT_ID`) and Remote
 API port (`REMOTE_PORT`, default 24171), `-multiInstance --no-steam --headless`
 with SDL pointed at the nested display. It stops only the process it started.
+On a host without a Steam client, give the game's `Bin64` in `BIN64`.
 Put a RAM guard in front of the launch with `LAUNCH_PREFIX`, for example the
 workspace's `testing/parallel-test-work/run-test.sh se1 5.5 --`.
 
 ## What it needs
 
-- Pulsar Interim in `PULSAR_SOURCE` (default `~/.config/Pulsar`)
+- Pulsar Interim in `PULSAR_SOURCE` (default `~/.config/Pulsar`), with its
+  plugin sources and profiles in `Interim/`, or in `Legacy/` when there is no
+  `Interim` folder, as Pulsar itself reads them
 - the Remote plugin source in `REMOTE_REPO` (default `~/ws/se/se1/plugins/remote`)
   and the se-remote skill in `SE_REMOTE_DIR`
 - Docker for Wayland; `weston` and `xclip` for X11

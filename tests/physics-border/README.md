@@ -33,7 +33,7 @@ tests/physics-border/run.sh --skip-build --phase B
 ```
 
 Exit 0 = pass. Same environment requirements as `tests/mod-api/run.sh`
-(Pulsar Interim + Legacy dev profile, se-remote skill, machine-wide game lock
+(Pulsar Interim + dev profile, se-remote skill, machine-wide game lock
 `~/.cache/se-game.lock`, always headless).
 
 ## Notes

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Stage the diagnostics mod as a Pulsar client mod for a client run.
 
-Usage: prepare_client_mod.py <mod-source-dir> <root> <pulsar-legacy-dir> [<bin64>]
+Usage: prepare_client_mod.py <mod-source-dir> <root> <pulsar-data-dir> [<bin64>]
+
+<pulsar-data-dir> is the Pulsar folder's Interim, or its Legacy when it has no Interim.
 
 Pulsar loads a client mod (a Workshop id in its profile's Mods) from
 <bin64>/../../../workshop/content/244850/<id>, compiles its scripts with a mod
@@ -14,7 +16,7 @@ script builds a stand-in library under <root>:
   <root>/steamapps/workshop/content/244850/<FAKE_ID>
                                              a copy of the mod
 
-and registers <FAKE_ID> as a mod source in <pulsar-legacy-dir>/Sources/sources.xml
+and registers <FAKE_ID> as a mod source in <pulsar-data-dir>/Sources/sources.xml
 and in the Mods of its current profile. Start the client with the -bin64 path it
 prints and load a world without the diagnostics mod, such as a copy of the
 diagnostics world with an empty <Mods />. Use a Pulsar folder of your own: the
@@ -49,8 +51,8 @@ def copy_mod(src: Path, root: Path) -> None:
     (dst / "TestData/CaseSensitivity/casepair.txt").write_text("lower-case-file\n")
 
 
-def register(legacy: Path) -> None:
-    sources_path = legacy / "Sources/sources.xml"
+def register(data: Path) -> None:
+    sources_path = data / "Sources/sources.xml"
     sources = ET.parse(sources_path)
     mods = sources.getroot().find("ModSources")
     if mods is None:
@@ -67,7 +69,7 @@ def register(legacy: Path) -> None:
         ET.SubElement(mod, tag).text = value
     sources.write(sources_path, encoding="utf-8", xml_declaration=True)
 
-    profile_path = legacy / "Profiles/Current.xml"
+    profile_path = data / "Profiles/Current.xml"
     profile = ET.parse(profile_path)
     ids = profile.getroot().find("Mods")
     if ids is None:
@@ -80,7 +82,7 @@ def register(legacy: Path) -> None:
 def main() -> None:
     if len(sys.argv) not in (4, 5):
         raise SystemExit(__doc__)
-    src, root, legacy = (Path(a).expanduser().absolute() for a in sys.argv[1:4])
+    src, root, data = (Path(a).expanduser().absolute() for a in sys.argv[1:4])
     default_bin64 = "~/.steam/steam/steamapps/common/SpaceEngineers/Bin64"
     bin64 = (
         Path(sys.argv[4] if len(sys.argv) == 5 else default_bin64)
@@ -89,7 +91,7 @@ def main() -> None:
     )
     staged_bin64 = link_install(bin64, root)
     copy_mod(src, root)
-    register(legacy)
+    register(data)
     print(staged_bin64)
 
 

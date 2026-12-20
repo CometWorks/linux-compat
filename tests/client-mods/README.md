@@ -38,8 +38,9 @@ tests/client-mods/run.sh ../v1036
 ## What it needs
 
 - Pulsar Interim in `PULSAR_SOURCE` (default `~/.config/Pulsar`) whose
-  `Interim/Sources/sources.xml` registers the `remote` and `linux-compat` dev
-  folder plugins, and whose current profile enables them. Clients started with
+  `Interim/Sources/sources.xml` (`Legacy/` when it has no `Interim` folder)
+  registers the `remote` and `linux-compat` dev folder plugins, and whose
+  current profile enables them. Clients started with
   `--client-id` also need DirectTransport.
 - Build Info downloaded (`BUILD_INFO`, default the Steam Workshop folder), and
   the game in `GAME_DIR`.

@@ -46,6 +46,8 @@ TEST_ROOT = Path(os.environ.get("TEST_ROOT", HOME / ".se-test/linux-compat-clipb
 REMOTE_REPO = Path(os.environ.get("REMOTE_REPO", HOME / "ws/se/se1/plugins/remote"))
 PORT = int(os.environ.get("REMOTE_PORT", 24171))
 CLIENT_ID = int(os.environ.get("CLIENT_ID", 76561199500000171))
+# The game's Bin64, when Pulsar can't find it through Steam's libraryfolders.vdf
+BIN64 = os.environ.get("BIN64")
 # Optional RAM guard, e.g. the workspace's testing/parallel-test-work/run-test.sh se1 5.5 --
 LAUNCH_PREFIX = os.environ.get("LAUNCH_PREFIX", "").split()
 
@@ -230,31 +232,32 @@ def _register(sources: Path, name: str, folder: Path | None, file: str = "") -> 
 def prepare(linux_compat: Path | None) -> None:
     if not (PULSAR_SOURCE / "Interim.bin").exists():
         harness_error(f"Pulsar Interim not found in {PULSAR_SOURCE}")
-    legacy = INSTANCE / "Legacy"
+    # Pulsar keeps its data in Interim, or in Legacy when there is no Interim folder (SetupCoreData).
+    folder = "Interim" if (PULSAR_SOURCE / "Interim").is_dir() else "Legacy"
+    data = INSTANCE / folder
     if not (INSTANCE / "Interim.bin").exists():
-        # Copied launcher, shared NuGet and Libraries, copied plugin config, never the Preloader.
+        # Copied launcher, shared NuGet and Libraries, never the Preloader.
         INSTANCE.mkdir(parents=True, exist_ok=True)
         for f in PULSAR_SOURCE.glob("Interim.*"):
             shutil.copy2(f, INSTANCE)
         for shared in ("NuGet", "Libraries"):
             if (PULSAR_SOURCE / shared).exists() and not (INSTANCE / shared).exists():
                 (INSTANCE / shared).symlink_to(PULSAR_SOURCE / shared)
+    if not (data / "Sources").exists():  # copied plugin config
         for part in ("Sources", "Profiles"):
-            shutil.copytree(
-                PULSAR_SOURCE / "Legacy" / part, legacy / part, dirs_exist_ok=True
-            )
+            shutil.copytree(PULSAR_SOURCE / folder / part, data / part)
     shutil.rmtree(
-        legacy / "DevFolder", ignore_errors=True
+        data / "DevFolder", ignore_errors=True
     )  # compile the tree under test again
     ids = "".join(f"<LocalFolderConfig><Id>{i}</Id><DebugBuild>false</DebugBuild></LocalFolderConfig>"
                   for i in ("remote", "se2169-clipboard-probe"))  # fmt: skip
-    (legacy / "Profiles" / "Current.xml").write_text(
+    (data / "Profiles" / "Current.xml").write_text(
         '<?xml version="1.0" encoding="utf-8"?>\n<Profile xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '
         f'xmlns:xsd="http://www.w3.org/2001/XMLSchema"><Name>Current</Name><GitHub /><DevFolder>{ids}</DevFolder>'
         "<Local /><Mods /></Profile>\n",
         encoding="utf-8",
     )
-    sources = legacy / "Sources" / "sources.xml"
+    sources = data / "Sources" / "sources.xml"
     _register(sources, "remote", REMOTE_REPO, "Remote.xml")
     _register(sources, "se2169-clipboard-probe", HERE / "probe", "ClipboardProbe.xml")
     # A dev folder source overrides the hub build of the force-enabled LinuxCompat.
@@ -272,11 +275,22 @@ def prepare(linux_compat: Path | None) -> None:
     if not game_cfg.exists():
         shutil.copy(HOME / ".config/SpaceEngineers/SpaceEngineers.cfg", game_cfg)
     text = game_cfg.read_text(encoding="utf-8")
-    text = re.sub(
-        r"(<Key>ExperimentalMode</Key>\s*<Value>\s*<Value[^>]*>)\w+(</Value>)",
-        r"\1True\2",
-        text,
-    )
+    # Experimental mode, and none of the first-run screens a host where nobody played yet shows.
+    settings = {"ExperimentalMode": "True", "FirstTimeRun": "False", "WelcomeScreenCurrentStatus": "1",
+                "GDPRConsent": "False", "GDPRConsentSentUpdated": "True", "GoodBotHints": "False"}  # fmt: skip
+    for key, value in settings.items():
+        text, found = re.subn(
+            rf"(<Key>{key}</Key>\s*<Value>\s*<Value[^>]*>)\w*(</Value>)",
+            rf"\g<1>{value}\2",
+            text,
+        )
+        if not found:
+            text = text.replace(
+                "</dictionary>",
+                f'<item><Key>{key}</Key><Value><Value xsi:type="xsd:string">{value}</Value></Value></item>'
+                "</dictionary>",
+                1,
+            )
     game_cfg.write_text(text, encoding="utf-8")
 
 
@@ -288,7 +302,7 @@ def api() -> RemoteAPI:
 
 def start(compositor: Compositor) -> None:
     command = [
-        *LAUNCH_PREFIX, INSTANCE / "Interim.bin",
+        *LAUNCH_PREFIX, INSTANCE / "Interim.bin", *(["-bin64", BIN64] if BIN64 else []),
         "-multiInstance", "-lazySteam", "-noprompt", "-noupdate", "-nosplash", "-stablelogs", "-sources",
         "--no-steam", "-appdata", APPDATA, "--headless", "--no-audio", "--quality", "minimal",
         "--resolution", "1280x720", "--client-id", CLIENT_ID, "--client-name", "ClipboardTester",

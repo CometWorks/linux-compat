@@ -124,16 +124,17 @@ fonts on 1.0.35 and 1.0.36. To cover it, stage the mod as a client mod:
 
 ```
 python3 tests/mod-api/prepare_client_mod.py tests/mod-api/LinuxCompatDiagnostics \
-    <root> <pulsar folder>/Legacy
+    <root> <pulsar folder>/Interim
 ```
 
 Pulsar loads client mods from the Workshop folder next to the game's `Bin64`.
 The script builds a stand-in Steam library under `<root>`, with symlinks to the
 game install and the mod copied in under the fake Workshop id `900000001`, so
 the real library stays untouched. It also enables the mod in that Pulsar
-folder's current profile, so use a Pulsar folder of your own. Start that Pulsar
-with `-bin64 <the path the script prints>`, load a copy of the diagnostics
-world whose `<Mods>` is empty, and parse the log the suite writes under
+folder's current profile, so use a Pulsar folder of your own (`Legacy` when it
+has no `Interim` folder). Start that Pulsar with `-bin64 <the path the script
+prints>`, load a copy of the diagnostics world whose `<Mods>` is empty, and
+parse the log the suite writes under
 `Storage/900000001.sbm_LinuxCompatDiagnostics/`. The suite logs `INFO loaded as
 = "client mod"`. Pass no security manifest, as for the dedicated server: under
 a Workshop id the suite skips 4 PathUtils probes. With that, a client mod run

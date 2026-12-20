@@ -14,12 +14,16 @@ with the commands and environment it needs.
 | [tests/rewriter](../tests/rewriter/README.md) | `CompilationRewriter` on small mod sources: mods naming the shims are refused, definition assignments used as values or in object initializers, and both with their config switches off. | Nothing; standalone |
 | [tests/mod-corpus](../tests/mod-corpus/README.md) | A built plugin's `CompilationRewriter` on the scripts of every local Workshop mod: errors only the rewritten compilation has, and rewriter crashes. Compile only. | The game's `Bin64` and downloaded Workshop mods |
 | [tests/screen-resize](../tests/screen-resize/README.md) | Dialogs keep one set of controls when the window changes size: the Message of the Day, Direct Connect and the server password prompt. | The game client and a GPU |
+| [tests/clipboard](../tests/clipboard/README.md) | Text copied in another application reaches the game, and the game's copies reach other applications: Ctrl+V in text boxes, the game-thread clipboard getter and `MyClipboardHelper`, on Wayland and X11. | The game client, Pulsar and a nested compositor (sway in Docker, or weston with Xwayland) |
+| [tests/release-asserts](../tests/release-asserts/README.md) | `ReleaseAssertPatch`: a release assert logs and returns instead of crashing on the missing WinForms dialog. | The game's or the dedicated server's `Bin64` |
+| [tests/browser-launch](../tests/browser-launch/README.md) | The external-browser launch patch: the environment it hands `xdg-open` and its failure handling. | Nothing; standalone |
+| [tests/keyboard-layout](../tests/keyboard-layout/Program.cs) | `SdlPhysicalKeys`: scancodes of ISO and non-Latin layouts map to the physical gameplay keys. | The game's `Bin64` |
 | [tests/steam-overlay](../tests/steam-overlay/README.md) | The Wayland Steam overlay input bridge. | Nothing for the basic checks; Steam and SDL3 for the optional live check |
 
 Every suite that starts a game client runs it headless and holds an exclusive
 `flock` on `~/.cache/se-game.lock`, the machine-wide lock shared with the other
-automation on this machine, except `tests/client-mods` and `tests/screen-resize`,
-which run isolated clients of their own. The dedicated server run of `tests/mod-api` takes no
+automation on this machine, except `tests/client-mods`, `tests/clipboard` and
+`tests/screen-resize`, which run isolated clients of their own. The dedicated server run of `tests/mod-api` takes no
 lock; it runs on its own Magnetar config, data folder and ports instead.
 
 ## Mod files of client mods

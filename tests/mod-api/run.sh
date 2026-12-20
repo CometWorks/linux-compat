@@ -12,7 +12,8 @@
 # Exit codes: 0 all probes passed; 1 probe failures; 2 harness/run failure.
 #
 # Requirements:
-#   - Pulsar Interim at ~/.config/Pulsar/Interim.bin with the Legacy profile
+#   - Pulsar Interim at ~/.config/Pulsar/Interim.bin with a profile (in Interim,
+#     or Legacy when there is no Interim folder)
 #     containing dotnet-compat + linux-compat + remote dev-folder plugins
 #     (the production two-plugin stack plus the Remote test plugin).
 #   - The se-remote skill checkout (SE_REMOTE_DIR, default
@@ -52,6 +53,8 @@ echo "world:     $WORLD_PATH"
 echo "suite log: $SUITE_LOG"
 
 [ -x "$HOME/.config/Pulsar/Interim.bin" ] || fail "Pulsar Interim launcher not found"
+PULSAR_LOG="$HOME/.config/Pulsar/Interim/info.log"
+[ -d "$HOME/.config/Pulsar/Interim" ] || PULSAR_LOG="$HOME/.config/Pulsar/Legacy/info.log"
 [ -d "$SE_REMOTE_DIR" ] || fail "se-remote skill not found at $SE_REMOTE_DIR"
 [ -d "$WORLD_PATH" ] || fail "diagnostics world not found at $WORLD_PATH"
 
@@ -121,7 +124,7 @@ fi
 stop_game
 trap - EXIT
 
-[ "$DRIVE_RC" -eq 0 ] || fail "client drive failed (rc=$DRIVE_RC); check $GAME_LOG and ~/.config/Pulsar/Legacy/info.log"
+[ "$DRIVE_RC" -eq 0 ] || fail "client drive failed (rc=$DRIVE_RC); check $GAME_LOG and $PULSAR_LOG"
 
 # 7. Parse and report. The security manifest makes the containment probes a
 #    regression test: a probe that stops being reported fails the run even
