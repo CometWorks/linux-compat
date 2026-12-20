@@ -48,6 +48,10 @@ public class Plugin : IPlugin
             result = "EXC:" + e.GetType().Name + ": " + e.Message;
         }
         File.WriteAllText(Path.Combine(folder, "clip-probe-result.tmp"), result);
-        File.Move(Path.Combine(folder, "clip-probe-result.tmp"), Path.Combine(folder, "clip-probe-result"), true);
+        File.Move(
+            Path.Combine(folder, "clip-probe-result.tmp"),
+            Path.Combine(folder, "clip-probe-result"),
+            true
+        );
     }
 }
