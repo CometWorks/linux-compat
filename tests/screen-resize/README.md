@@ -31,7 +31,7 @@ switches the backbuffer to 640x544 and back to 640x480, the same call
 controls through the Remote plugin and takes a screenshot. Each dialog must
 keep the controls it opened with.
 
-Exit 0 = pass, 1 = a dialog gained controls, 2 = the harness failed.
+Exit 0 = pass, 1 = a dialog's control count changed, 2 = the harness failed.
 Screenshots and the game log go to `TEST_ROOT/<label>`. The docstring of
 `screen_resize_test.py` lists the environment variables for ports, ids,
 folders and the RAM guard.
