@@ -74,7 +74,9 @@ workspace's `testing/parallel-test-work/run-test.sh se1 5.5 --`.
 
 ## What it needs
 
-- Pulsar Interim in `PULSAR_SOURCE` (default `~/.config/Pulsar`)
+- Pulsar Interim in `PULSAR_SOURCE` (default `~/.config/Pulsar`), with its
+  plugin sources and profiles in `Interim/`, or in `Legacy/` when there is no
+  `Interim` folder, as Pulsar itself reads them
 - the Remote plugin source in `REMOTE_REPO` (default `~/ws/se/se1/plugins/remote`)
   and the se-remote skill in `SE_REMOTE_DIR`
 - Docker for Wayland; `weston` and `xclip` for X11

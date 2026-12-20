@@ -61,9 +61,9 @@ echo "linux-compat: $LC_DIR"
 echo "test root:    $TEST_ROOT"
 
 [ -x "$PULSAR_SOURCE/Interim.bin" ] || fail "Pulsar Interim not found in $PULSAR_SOURCE"
-# Pulsar's config folder for Interim: Legacy since Pulsar 2.4, Interim before.
-CFG=Legacy
-[ -d "$PULSAR_SOURCE/Legacy" ] || CFG=Interim
+# Pulsar keeps its data in Interim, or in Legacy when there is no Interim folder.
+CFG=Interim
+[ -d "$PULSAR_SOURCE/Interim" ] || CFG=Legacy
 [ -d "$SE_REMOTE_DIR" ] || fail "se-remote skill not found at $SE_REMOTE_DIR"
 [ -d "$BUILD_INFO/Data/Scripts" ] || fail "Build Info not found at $BUILD_INFO"
 [ -f "$LC_DIR/ClientPlugin/ClientPlugin.xml" ] || fail "no linux-compat tree at $LC_DIR"

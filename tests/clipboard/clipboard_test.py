@@ -230,31 +230,32 @@ def _register(sources: Path, name: str, folder: Path | None, file: str = "") -> 
 def prepare(linux_compat: Path | None) -> None:
     if not (PULSAR_SOURCE / "Interim.bin").exists():
         harness_error(f"Pulsar Interim not found in {PULSAR_SOURCE}")
-    legacy = INSTANCE / "Legacy"
+    # Pulsar keeps its data in Interim, or in Legacy when there is no Interim folder (SetupCoreData).
+    folder = "Interim" if (PULSAR_SOURCE / "Interim").is_dir() else "Legacy"
+    data = INSTANCE / folder
     if not (INSTANCE / "Interim.bin").exists():
-        # Copied launcher, shared NuGet and Libraries, copied plugin config, never the Preloader.
+        # Copied launcher, shared NuGet and Libraries, never the Preloader.
         INSTANCE.mkdir(parents=True, exist_ok=True)
         for f in PULSAR_SOURCE.glob("Interim.*"):
             shutil.copy2(f, INSTANCE)
         for shared in ("NuGet", "Libraries"):
             if (PULSAR_SOURCE / shared).exists() and not (INSTANCE / shared).exists():
                 (INSTANCE / shared).symlink_to(PULSAR_SOURCE / shared)
+    if not (data / "Sources").exists():  # copied plugin config
         for part in ("Sources", "Profiles"):
-            shutil.copytree(
-                PULSAR_SOURCE / "Legacy" / part, legacy / part, dirs_exist_ok=True
-            )
+            shutil.copytree(PULSAR_SOURCE / folder / part, data / part)
     shutil.rmtree(
-        legacy / "DevFolder", ignore_errors=True
+        data / "DevFolder", ignore_errors=True
     )  # compile the tree under test again
     ids = "".join(f"<LocalFolderConfig><Id>{i}</Id><DebugBuild>false</DebugBuild></LocalFolderConfig>"
                   for i in ("remote", "se2169-clipboard-probe"))  # fmt: skip
-    (legacy / "Profiles" / "Current.xml").write_text(
+    (data / "Profiles" / "Current.xml").write_text(
         '<?xml version="1.0" encoding="utf-8"?>\n<Profile xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '
         f'xmlns:xsd="http://www.w3.org/2001/XMLSchema"><Name>Current</Name><GitHub /><DevFolder>{ids}</DevFolder>'
         "<Local /><Mods /></Profile>\n",
         encoding="utf-8",
     )
-    sources = legacy / "Sources" / "sources.xml"
+    sources = data / "Sources" / "sources.xml"
     _register(sources, "remote", REMOTE_REPO, "Remote.xml")
     _register(sources, "se2169-clipboard-probe", HERE / "probe", "ClipboardProbe.xml")
     # A dev folder source overrides the hub build of the force-enabled LinuxCompat.
