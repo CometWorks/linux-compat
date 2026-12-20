@@ -103,6 +103,14 @@ clipboard (`SdlClipboard`), joystick (`SdlJoystick`), icon (`SdlIconHelper`)
 and splash screen (`MySdlSplashScreen`). `SdlRenderThread` keeps the render
 loop on the thread SDL expects.
 
+The window can be resized freely. `BackbufferResizeRequest` follows the SDL
+window's drawable size and switches the backbuffer with
+`MySandboxGame.SwitchSettings`, and the game then recreates the controls of
+every open screen. The Message of the Day, Direct Connect and server password
+dialogs never clear their old controls when they do that, so
+`ScreenRecreateControlsPatch` clears them first, as every other screen does.
+See [tests/screen-resize/README.md](../tests/screen-resize/README.md).
+
 Steam's overlay has no native Wayland input hooks, so `SteamOverlayInput`
 feeds Wayland input to Steam's existing Xlib hooks through a hidden 1×1
 XWayland proxy window. The game window and Vulkan surface stay on Wayland. On

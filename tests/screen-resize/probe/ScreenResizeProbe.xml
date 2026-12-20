@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<PluginData xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="GitHubPlugin">
+    <Id>se2909-screen-resize-probe</Id>
+    <RepoId>CometWorks/se2909-screen-resize-probe</RepoId>
+    <FriendlyName>SE-2909 Screen Resize Probe</FriendlyName>
+    <Author>CometWorks</Author>
+    <Tooltip>Test probe: opens dialogs and resizes the backbuffer on request</Tooltip>
+    <SourceDirectories>
+        <Directory>ClientPlugin</Directory>
+    </SourceDirectories>
+    <Commit>0000000000000000000000000000000000000000</Commit>
+</PluginData>

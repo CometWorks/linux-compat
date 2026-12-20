@@ -13,12 +13,13 @@ with the commands and environment it needs.
 | [tests/path-translation](../tests/path-translation/README.md) | The root mapping in `PathTranslation.Init()`, in both directions, round trips without the user name, and `WindowsException.Scrub`. | Nothing; standalone |
 | [tests/rewriter](../tests/rewriter/README.md) | `CompilationRewriter` on small mod sources: mods naming the shims are refused, definition assignments used as values or in object initializers, and both with their config switches off. | Nothing; standalone |
 | [tests/mod-corpus](../tests/mod-corpus/README.md) | A built plugin's `CompilationRewriter` on the scripts of every local Workshop mod: errors only the rewritten compilation has, and rewriter crashes. Compile only. | The game's `Bin64` and downloaded Workshop mods |
+| [tests/screen-resize](../tests/screen-resize/README.md) | Dialogs keep one set of controls when the window changes size: the Message of the Day, Direct Connect and the server password prompt. | The game client and a GPU |
 | [tests/steam-overlay](../tests/steam-overlay/README.md) | The Wayland Steam overlay input bridge. | Nothing for the basic checks; Steam and SDL3 for the optional live check |
 
 Every suite that starts a game client runs it headless and holds an exclusive
 `flock` on `~/.cache/se-game.lock`, the machine-wide lock shared with the other
-automation on this machine, except `tests/client-mods`, which runs an isolated
-client of its own. The dedicated server run of `tests/mod-api` takes no
+automation on this machine, except `tests/client-mods` and `tests/screen-resize`,
+which run isolated clients of their own. The dedicated server run of `tests/mod-api` takes no
 lock; it runs on its own Magnetar config, data folder and ports instead.
 
 ## Mod files of client mods
