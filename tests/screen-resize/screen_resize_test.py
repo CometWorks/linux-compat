@@ -85,19 +85,22 @@ def until(what: str, predicate, timeout: float, process: subprocess.Popen):
 
 
 def prepare(linux_compat: Path | None) -> None:
-    loader = INSTANCE / "Interim"
+    # Pulsar keeps its data in Interim, or in Legacy when there is no Interim folder (SetupCoreData).
+    folder = "Interim" if (PULSAR_SOURCE / "Interim").is_dir() else "Legacy"
+    loader = INSTANCE / folder
     if not (INSTANCE / "Interim.bin").exists():
-        # Copied launcher, shared NuGet and Libraries, copied plugin config, never the Preloader.
+        # Copied launcher, shared NuGet and Libraries, never the Preloader.
         INSTANCE.mkdir(parents=True, exist_ok=True)
         for f in PULSAR_SOURCE.glob("Interim.*"):
             shutil.copy2(f, INSTANCE)
         for shared in ("NuGet", "Libraries"):
             if (PULSAR_SOURCE / shared).exists():
                 (INSTANCE / shared).symlink_to(PULSAR_SOURCE / shared)
+    if not (loader / "Sources").exists():  # copied plugin config
         for part in ("Sources", "Profiles", "GitHub"):
-            if (PULSAR_SOURCE / "Interim" / part).exists():
-                shutil.copytree(PULSAR_SOURCE / "Interim" / part, loader / part)
-        shutil.copy(PULSAR_SOURCE / "Interim/config.xml", loader)
+            if (PULSAR_SOURCE / folder / part).exists():
+                shutil.copytree(PULSAR_SOURCE / folder / part, loader / part)
+        shutil.copy(PULSAR_SOURCE / folder / "config.xml", loader)
     shutil.rmtree(
         loader / "DevFolder", ignore_errors=True
     )  # compile the trees under test again
