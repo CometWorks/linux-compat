@@ -275,11 +275,22 @@ def prepare(linux_compat: Path | None) -> None:
     if not game_cfg.exists():
         shutil.copy(HOME / ".config/SpaceEngineers/SpaceEngineers.cfg", game_cfg)
     text = game_cfg.read_text(encoding="utf-8")
-    text = re.sub(
-        r"(<Key>ExperimentalMode</Key>\s*<Value>\s*<Value[^>]*>)\w+(</Value>)",
-        r"\1True\2",
-        text,
-    )
+    # Experimental mode, and none of the first-run screens a host where nobody played yet shows.
+    settings = {"ExperimentalMode": "True", "FirstTimeRun": "False", "WelcomeScreenCurrentStatus": "1",
+                "GDPRConsent": "False", "GDPRConsentSentUpdated": "True", "GoodBotHints": "False"}  # fmt: skip
+    for key, value in settings.items():
+        text, found = re.subn(
+            rf"(<Key>{key}</Key>\s*<Value>\s*<Value[^>]*>)\w*(</Value>)",
+            rf"\g<1>{value}\2",
+            text,
+        )
+        if not found:
+            text = text.replace(
+                "</dictionary>",
+                f'<item><Key>{key}</Key><Value><Value xsi:type="xsd:string">{value}</Value></Value></item>'
+                "</dictionary>",
+                1,
+            )
     game_cfg.write_text(text, encoding="utf-8")
 
 
