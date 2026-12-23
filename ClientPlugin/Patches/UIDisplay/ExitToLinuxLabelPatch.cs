@@ -21,6 +21,14 @@ static class MyTextsLoadTextsExitLabelPatch
         MyStringId.GetOrCompute("MainMenuScreen_Help_Exit"),
     ];
 
+    // Inside Steam's container or Flatpak, /etc describes the container and /run/host the host.
+    static readonly string[] OsReleaseFiles =
+    [
+        "/run/host/os-release",
+        "/run/host/etc/os-release",
+        "/etc/os-release",
+    ];
+
     static string osName;
 
     // MyProgram.InitTexts loads the texts at the top of Main, which may come before the
@@ -40,7 +48,7 @@ static class MyTextsLoadTextsExitLabelPatch
         {
             if (!entries.TryGetValue(id, out var entry))
                 continue;
-            var name = osName ??= ReadOsName("/etc/os-release");
+            var name = osName ??= ReadOsName(OsReleaseFiles);
             entry.Message = entry.Message?.Replace("Windows", name, StringComparison.Ordinal);
             for (var i = 0; i < entry.Variants.Length; i++)
                 entry.Variants[i].Message = entry
@@ -54,25 +62,31 @@ static class MyTextsLoadTextsExitLabelPatch
     }
 
     // Some PRETTY_NAMEs carry the release and edition, too long for a button.
-    static string ReadOsName(string path)
+    static string ReadOsName(string[] paths)
     {
-        string pretty = null,
-            name = null;
-        try
+        foreach (var path in paths)
         {
-            foreach (var line in File.ReadLines(path))
+            string pretty = null,
+                name = null;
+            try
             {
-                if (line.StartsWith("PRETTY_NAME=", StringComparison.Ordinal))
-                    pretty = Unquote(line, 12);
-                else if (line.StartsWith("NAME=", StringComparison.Ordinal))
-                    name = Unquote(line, 5);
+                foreach (var line in File.ReadLines(path))
+                {
+                    if (line.StartsWith("PRETTY_NAME=", StringComparison.Ordinal))
+                        pretty = Unquote(line, 12);
+                    else if (line.StartsWith("NAME=", StringComparison.Ordinal))
+                        name = Unquote(line, 5);
+                }
             }
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
 
-        return !string.IsNullOrEmpty(pretty) && pretty.Length <= MaxNameLength ? pretty
-            : !string.IsNullOrEmpty(name) ? name
-            : "Linux";
+            if (!string.IsNullOrEmpty(pretty) && pretty.Length <= MaxNameLength)
+                return pretty;
+            if (!string.IsNullOrEmpty(name))
+                return name;
+        }
+
+        return "Linux";
     }
 
     static string Unquote(string line, int start) => line.Substring(start).Trim('"', '\'', ' ');
