@@ -242,6 +242,11 @@ why `VRage.Library.dll` is in `TargetDLLs`. These are one-line wrappers the JIT
 inlines into their callers, and an inlined copy skips a Harmony prefix, so
 the resolution has to be in the method body. The `GetFiles` results are also
 sorted there.
+`RenderModelPathPrepatch` does the same for model paths in `VRage.Render11.dll`:
+the renderer hands a loaded model to the objects whose path is the exact string
+the load was started with, so every spelling has to become one, or those blocks
+stay invisible. It is a prepatch because the Harmony prefixes it replaced were
+bypassed for moments in some world loads with Pulsar 2.4.3.
 `PathUtilsEnsureSafePathPrepatch` makes `PathUtils.EnsureSafePath` check the
 native path too, through `PathHelpers.ResolveForSafetyCheck`. Linux does not
 consider a `C:\` path rooted, so the check used to combine it with the Mods
