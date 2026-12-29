@@ -15,7 +15,7 @@ against what another application put there (SE-2169, DIS-0109):
 
 wayland runs sway headless in Docker (image built from sway/), x11 runs weston headless with Xwayland.
 LINUX_COMPAT_DIR (default: this tree) is compiled as the linux-compat dev folder; "hub" runs the
-PluginHub build instead. Exit 0 pass, 1 a scenario failed, 2 the harness failed.
+Pulsar Hub build instead. Exit 0 pass, 1 a scenario failed, 2 the harness failed.
 """
 
 from __future__ import annotations

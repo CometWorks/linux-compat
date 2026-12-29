@@ -125,7 +125,7 @@ if [ "$RESULT" != "done" ]; then
 fi
 
 # 6. Confirm Magnetar compiled this working tree. Its info.log (a new one per
-#    launch) names the folder a dev folder plugin is compiled from; a MagnetarHub
+#    launch) names the folder a dev folder plugin is compiled from; a Magnetar Hub
 #    build of linux-compat is downloaded or taken from the cache instead, and
 #    its randomized assembly name looks just like a dev build's.
 COMPILED="Compiling files for LinuxCompat (linux-compat) from $REPO_DIR:"

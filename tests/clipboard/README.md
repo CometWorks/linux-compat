@@ -16,7 +16,7 @@ directly failed outright: `GetClipboardText` with a `FileNotFoundException` for
 ```bash
 uv run --project ~/.claude/skills/se-remote python tests/clipboard/clipboard_test.py                 # this tree, Wayland
 uv run --project ~/.claude/skills/se-remote python tests/clipboard/clipboard_test.py --display x11
-uv run --project ~/.claude/skills/se-remote python tests/clipboard/clipboard_test.py hub             # the PluginHub build
+uv run --project ~/.claude/skills/se-remote python tests/clipboard/clipboard_test.py hub             # the Pulsar Hub build
 ```
 
 Exit 0 = pass, 1 = a scenario failed, 2 = the harness failed. Each scenario
