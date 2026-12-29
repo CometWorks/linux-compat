@@ -37,6 +37,11 @@ tests/client-mods/run.sh ../v1036
 
 ## What it needs
 
+This rig copies the pre-2.5 directory layout, including `DevFolder` and `GitHub`,
+and edits the nested sources file. Use a matching test template. Pulsar 2.5
+saves `sources.xml` at the flavor root and caches compiled plugins in `Plugins/`,
+so pointing this script at a migrated installation can miss the active sources.
+
 - Pulsar Interim in `PULSAR_SOURCE` (default `~/.config/Pulsar`) whose
   `Interim/Sources/sources.xml` (`Legacy/` when it has no `Interim` folder)
   registers the `remote` and `linux-compat` dev folder plugins, and whose
