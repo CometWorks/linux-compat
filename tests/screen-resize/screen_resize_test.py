@@ -14,7 +14,7 @@ Every dialog must keep the controls it opened with.
     uv run --with httpx python tests/screen-resize/screen_resize_test.py [LINUX_COMPAT_DIR|hub]
 
 LINUX_COMPAT_DIR (default: this tree) is compiled as the linux-compat dev folder; "hub" runs the
-PluginHub build. Screenshots and the game log go to TEST_ROOT/<label>. Exit 0 pass, 1 a dialog's
+Pulsar Hub build. Screenshots and the game log go to TEST_ROOT/<label>. Exit 0 pass, 1 a dialog's
 control count changed, 2 the harness failed.
 
 Environment: PULSAR_SOURCE (default ~/.config/Pulsar), TEST_ROOT, REMOTE_REPO (the Remote plugin's

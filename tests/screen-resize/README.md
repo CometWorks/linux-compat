@@ -21,7 +21,7 @@ opened over these dialogs, so this only happens on Linux.
 ```bash
 uv run --with httpx python tests/screen-resize/screen_resize_test.py                  # this tree
 uv run --with httpx python tests/screen-resize/screen_resize_test.py ../linux-compat-main
-uv run --with httpx python tests/screen-resize/screen_resize_test.py hub              # the PluginHub build
+uv run --with httpx python tests/screen-resize/screen_resize_test.py hub              # the Pulsar Hub build
 ```
 
 The test starts an isolated headless Pulsar client that renders, at 640x480.

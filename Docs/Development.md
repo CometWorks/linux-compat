@@ -42,8 +42,8 @@ The attributes are guarded with `#if !LOCAL_BUILD`, which both csproj files
 define and neither loader does, so exactly one of the two sources applies to
 any given build.
 
-`<Commit>TODO</Commit>` in the plugin manifests is a placeholder. PluginHub and
-MagnetarHub carry the real commit in their own copy of the manifest.
+`<Commit>TODO</Commit>` in the plugin manifests is a placeholder. Pulsar Hub and
+Magnetar Hub carry the real commit in their own copy of the manifest.
 
 ## Diagnostic environment variables
 

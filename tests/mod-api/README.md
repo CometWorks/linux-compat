@@ -165,11 +165,11 @@ so results survive a broken storage API.
   `MODAPI_DS_ROOT`, `MODAPI_DS_PORT` and `MODAPI_DS_STEAM_PORT`.
 - DS provenance: the Magnetar dev folder source must be named `linux-compat`,
   because only a name matching the plugin id overrides the implicit core
-  plugin; otherwise the MagnetarHub build is loaded. `run-server.sh` writes
+  plugin; otherwise the Magnetar Hub build is loaded. `run-server.sh` writes
   that source itself and fails the run unless the launch's `info.log` says
   `Compiling files for LinuxCompat (linux-compat) from <this working tree>`.
   Set `DOTNET_COMPAT_DIR` to compile a dotnet-compat checkout too; otherwise
-  the MagnetarHub build of dotnet-compat runs.
+  the Magnetar Hub build of dotnet-compat runs.
 - The compiled-mods cache clear in `run.sh` is not optional. Dev builds
   randomize the plugin assembly identity, and cached mods pin the stale
   assembly, so world load then fails with

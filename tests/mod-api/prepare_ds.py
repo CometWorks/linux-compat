@@ -7,7 +7,7 @@ Everything is written under <root>; nothing outside it is changed:
   <root>/magnetar  Magnetar config folder (-config). Its sources.xml registers
                    <repo-dir> as the dev folder source of the linux-compat core
                    plugin, so Magnetar compiles the working tree instead of
-                   loading the MagnetarHub build. DOTNET_COMPAT_DIR, when set,
+                   loading the Magnetar Hub build. DOTNET_COMPAT_DIR, when set,
                    does the same for dotnet-compat.
   <root>/data      DS data folder (-path): its own SpaceEngineers-Dedicated.cfg
                    on the given ports, the fake-Workshop registration of the mod,
@@ -50,7 +50,7 @@ SOURCES_XML = """<?xml version="1.0" encoding="utf-8"?>
   <LocalHubSources />
   <RemoteHubSources>
     <RemoteHub>
-      <Name>MagnetarHub</Name>
+      <Name>Magnetar Hub</Name>
       <Repo>CometWorks/magnetar-hub</Repo>
       <Branch>main</Branch>
       <Enabled>true</Enabled>
