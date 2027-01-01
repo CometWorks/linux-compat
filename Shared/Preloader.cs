@@ -36,6 +36,7 @@ public static class Preloader
         "VRage.Audio.dll",
         "VRage.Library.dll",
         "VRage.Platform.Windows.dll",
+        "VRage.Render11.dll",
         "VRage.Steam.dll",
         "SharpDX.dll",
 #endif
@@ -57,6 +58,9 @@ public static class Preloader
 #if !MAGNETAR
             case "VRage.Audio":
                 PatchVRageAudio(asmDef);
+                break;
+            case "VRage.Render11":
+                ClientPlugin.Patches.PathHandling.RenderModelPathPrepatch.Prepatch(asmDef);
                 break;
 #endif
             case "VRage.Steam":
